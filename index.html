@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Compare</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-mark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg></div>
+      AI Compare
+    </div>
+    <div class="nav-center" id="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('chat')">對話</button>
+      <button class="nav-tab" onclick="switchTab('compare')">比較表</button>
+      <button class="nav-tab" onclick="switchTab('saved')">收藏</button>
+    </div>
+    <div class="nav-right">
+      <span class="plan-badge">免費 · <span id="quota-text">5/5</span></span>
+      <button class="icon-btn" onclick="toggleTheme()" title="切換主題" id="theme-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      <div class="avatar">王</div>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <aside class="sidebar" id="sidebar">
+      <button class="new-chat-btn" onclick="newChat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> 新對話</button>
+      <div class="sidebar-label">歷史</div>
+      <div class="sidebar-item active" onclick="loadChat(this)">量子電腦比較</div>
+      <div class="sidebar-item" onclick="loadChat(this)">Python 教學</div>
+      <div class="sidebar-item" onclick="loadChat(this)">行銷文案撰寫</div>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-label">收藏</div>
+      <div id="saved-list"></div>
+      <hr class="sidebar-divider" />
+      <div class="sidebar-item" onclick="alert('設定開發中')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="display:inline;vertical-align:middle;margin-right:5px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> 設定</div>
+    </aside>
+
+    <!-- 對話頁 -->
+    <div class="chat-area" id="tab-chat">
+      <!-- 顯示模式切換 -->
+      <div class="view-switcher" id="view-switcher" style="display:none;">
+        <button class="view-btn active" onclick="setViewMode('grid')" title="並排卡片">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          並排
+        </button>
+        <button class="view-btn" onclick="setViewMode('stack')" title="上下堆疊">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          堆疊
+        </button>
+        <button class="view-btn" onclick="setViewMode('split')" title="左右分割">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          分割
+        </button>
+        <button class="view-btn" onclick="setViewMode('tab')" title="標籤頁切換">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M3 15h18M9 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+          標籤
+        </button>
+        <div class="view-divider"></div>
+        <span class="view-label">顯示模式</span>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="empty-hint">
+          <div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg></div>
+          <div class="empty-title">開始你的第一個比較</div>
+          <div class="empty-sub">支援文字 · 語音 · 圖片 · 螢幕截圖</div>
+        </div>
+      </div>
+
+      <div class="quota-bar" id="quota-bar" style="display:none;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:6px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>今日次數已用完
+        <button class="upgrade-btn">升級 Pro · NT$900/月</button>
+      </div>
+
+
+
+      <div class="preview-bar" id="preview-bar" style="display:none;">
+        <img id="preview-img" src="" alt="預覽" />
+        <span id="preview-label" style="font-size:11px;color:var(--text3);font-family:var(--mono)"></span>
+        <button onclick="clearImage()" class="clear-img-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <div class="input-area-wrap">
+      <div class="input-bar">
+        <button class="model-pill-btn" id="model-toggle-btn" onclick="togglePicker()">
+          <span id="pill-label">3 個模型</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="icon-btn-sm" onclick="triggerImageUpload()" title="上傳圖片"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></button>
+        <button class="icon-btn-sm" onclick="captureScreen()" title="截圖"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+        <button class="icon-btn-sm" id="voice-btn" onclick="toggleVoice()" title="語音"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+        <input type="text" id="prompt-input" placeholder="輸入問題，或使用語音、圖片..." />
+        <button class="send-btn" onclick="sendPrompt()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></button>
+      </div>
+      <!-- 模型下拉選單 -->
+      <div class="model-dropdown" id="model-dropdown" style="display:none;">
+
+        <!-- 文字 / 對話 AI -->
+        <div class="dropdown-section-label">對話 AI</div>
+        <button class="dropdown-item selected" data-value="claude-sonnet" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot cl"></span>
+            <span class="di-text">
+              <span class="di-name">Claude Sonnet 4.6</span>
+              <span class="di-desc">日常任務首選</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="claude-opus" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot cl"></span>
+            <span class="di-text">
+              <span class="di-name">Claude Opus 4.6</span>
+              <span class="di-desc">最強推理與寫作</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag pro">Pro</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item selected" data-value="gpt-4o" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot gp"></span>
+            <span class="di-text">
+              <span class="di-name">GPT-4o</span>
+              <span class="di-desc">旗艦多模態</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="o1" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot gp"></span>
+            <span class="di-text">
+              <span class="di-name">o1 推理模型</span>
+              <span class="di-desc">深度邏輯推理</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag pro">Pro</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item selected" data-value="gemini-flash" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot ge"></span>
+            <span class="di-text">
+              <span class="di-name">Gemini 2.0 Flash</span>
+              <span class="di-desc">快速多語言</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:1"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="gemini-pro" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot ge"></span>
+            <span class="di-text">
+              <span class="di-name">Gemini 2.5 Pro</span>
+              <span class="di-desc">超長文件分析</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag pro">Pro</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="deepseek" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot ds"></span>
+            <span class="di-text">
+              <span class="di-name">DeepSeek V3.2</span>
+              <span class="di-desc">最高性價比</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="grok" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot gr"></span>
+            <span class="di-text">
+              <span class="di-name">Grok 4</span>
+              <span class="di-desc">即時 X 資訊</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag pro">Pro</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="llama" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot ll"></span>
+            <span class="di-text">
+              <span class="di-name">Llama 4</span>
+              <span class="di-desc">開源可自架</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="mistral" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot ms"></span>
+            <span class="di-text">
+              <span class="di-name">Mistral Large</span>
+              <span class="di-desc">隱私友善</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag free">免費</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+        <button class="dropdown-item" data-value="perplexity" onclick="toggleChip(this)">
+          <span class="di-left">
+            <span class="chip-dot pe"></span>
+            <span class="di-text">
+              <span class="di-name">Perplexity</span>
+              <span class="di-desc">附來源引用</span>
+            </span>
+          </span>
+          <span class="di-right">
+            <span class="tag pro">Pro</span>
+            <span class="di-check" style="opacity:0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+          </span>
+        </button>
+
+        <div class="dropdown-divider"></div>
+        <!-- 進階模式 -->
+        <div class="dropdown-toggle-row" onclick="toggleSwitch('toggle-deep')">
+          <div class="dt-left">
+            <span class="dt-name">深度思考模式</span>
+            <span class="dt-desc">回答前先推理，更準確</span>
+          </div>
+          <div class="toggle-switch" id="toggle-deep"><div class="toggle-knob"></div></div>
+        </div>
+
+        <div class="dropdown-divider"></div>
+        <!-- 更多模型 -->
+        <div class="dropdown-more-row" onclick="showAllModels()">
+          更多模型（圖片 · 影片 · 簡報 · 音樂）
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </div>
+
+      </div>
+      </div><!-- end input-bar -->
+      <input type="file" id="image-upload" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+      </div><!-- end input-area-wrap -->
+    </div>
+
+    <!-- 比較表頁 -->
+    <div class="tab-page" id="tab-compare" style="display:none;">
+      <div class="compare-header">
+        <h2>比較表</h2>
+        <p>所有 AI 回答的結構化對比</p>
+      </div>
+      <div id="compare-table-wrap" style="overflow:auto;flex:1">
+        <div class="empty-hint"><div class="empty-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="empty-title">尚無資料</div><div class="empty-sub">先在對話頁提問，比較表會自動產生</div></div>
+      </div>
+    </div>
+
+    <!-- 收藏頁 -->
+    <div class="tab-page" id="tab-saved" style="display:none;">
+      <div class="compare-header">
+        <h2>收藏的回答</h2>
+        <p>點擊回答卡片上的 ☆ 即可收藏</p>
+      </div>
+      <div id="saved-cards" style="flex:1;overflow-y:auto"></div>
+    </div>
+
+  </div>
+
+  <nav class="mobile-nav">
+    <button class="mobile-tab active" onclick="switchTab('chat');setMobileTab(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>對話</span></button>
+    <button class="mobile-tab" onclick="switchTab('compare');setMobileTab(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>比較</span></button>
+    <button class="mobile-tab" onclick="switchTab('saved');setMobileTab(this)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>收藏</span></button>
+    <button class="mobile-tab" onclick="toggleSidebar()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>紀錄</span></button>
+  </nav>
+
+  <div class="fab-wrap" id="fab-wrap" style="display:none;">
+    <button class="fab" onclick="exportChat()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:middle;margin-right:5px"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>匯出對話</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
